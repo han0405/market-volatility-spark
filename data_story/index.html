@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swing Alert Review Rule</title>
+<link rel="stylesheet" href="story.css">
+<script src="lib/d3.v7.9.0.min.js"></script>
+<script defer src="story.js"></script>
+</head>
+<body>
+<header>
+  <p class="kicker">Risk monitoring brief: NVDA, TSLA, SPY, August 21 to October 2, 2026</p>
+  <h1>A 3% swing alert fits one review per day once overlaps are ranked by each asset's normal range</h1>
+  <div class="big-idea">
+    <p><strong>Question.</strong> Which common daily-swing threshold keeps alerts within one manual review per
+      trading day, and which asset should the team review when two alert together?</p>
+    <p><strong>Decision supported.</strong> The alert threshold and tie-break rule for the next monitoring period.</p>
+    <p><strong>Big Idea.</strong> A 3% swing threshold kept all 17 alerts in this window within one review per trading
+      day when NVDA and TSLA overlaps went to the asset with the more unusual swing, so the team can trial this rule.</p>
+  </div>
+</header>
+
+<main>
+  <section class="story">
+    <h2>The monitoring problem</h2>
+    <p>The team can open at most one manual review per trading day. The trigger is the daily price swing,
+      the intraday high minus low as a percentage of the open. The task is to pick a common threshold that fits that
+      capacity without hiding days that deserve attention, and to decide which asset goes first when two alert
+      together.</p>
+  </section>
+
+  <section class="view" id="view-swing">
+    <h3>At the 3% default, 12 of 17 alerts fall in the first 12 trading days, and NVDA and TSLA overlap on 3 dates</h3>
+    <p class="note">Daily price swing (%) = 100 &times; (High &minus; Low) / Open. Filled dots meet the threshold;
+      shaded columns mark dates with more than one alert. Move the slider to test other thresholds; the
+      figures below the chart update with it. The title and the written story describe the 3% default.</p>
+    <div class="controls">
+      <label>Alert threshold &tau;
+        <input id="tau" type="range" min="1" max="6" step="0.5" value="3">
+        <output id="tauValue">3.0%</output>
+      </label>
+    </div>
+    <div id="swingChart"></div>
+    <div id="swingStats" class="stats"></div>
+    <p class="source">Source: Yahoo Finance via yfinance 1.7.0, unadjusted daily OHLC, retrieved 2026-10-16 00:13 UTC.</p>
+  </section>
+
+  <section class="story">
+    <h2>What the alerts show</h2>
+    <p>The three assets move on very different scales. TSLA averaged a 3.17% daily swing, NVDA 2.37% and SPY 0.67%.
+      SPY's largest swing, 1.59% on September 16, stays below every threshold tested, so any common threshold of 2% or
+      more turns the alert list into an NVDA and TSLA list.</p>
+    <p>At 3% the chart shows 17 asset alerts (TSLA 11, NVDA 6) on 14 distinct dates. Twelve fall in the first
+      12 trading days, August 21 to September 8, including all three dates with two alerts (August 24, August 28 and
+      September 8, each NVDA plus TSLA). The other 18 trading days hold only 5. An average of 17 alerts in 30 days
+      looks comfortable; the dates show a crowded late August and a quiet September.</p>
+  </section>
+
+  <section class="view" id="view-table">
+    <h3>Among the tested thresholds, 3% keeps the most alerts that can still be reviewed within one trading day</h3>
+    <p class="note">Full-window counts over all 30 dates. Review outcomes apply the rule described below:
+      one review per day, highest swing relative to the asset's average over earlier dates first, others carried forward.</p>
+    <table id="thresholdTable" class="data"></table>
+    <table id="summaryTable" class="data"></table>
+    <p class="source">Calculated by <code>analyze.py</code> from <code>data/daily_ohlcv.csv</code>; outputs in
+      <code>output/summary.csv</code>, <code>output/threshold_workload.csv</code>, <code>output/review_schedule.csv</code>.</p>
+  </section>
+
+  <section class="story">
+    <h2>Choosing the threshold</h2>
+    <p>I tested 3%, the alert level of the existing watchlist pipeline, and one point on either side. At 2% there
+      are 41 asset alerts on 27 of 30 dates, 14 of them with two alerts, and even with carry-over 7 alerts wait two to
+      five trading days. At 4% there are 9 alerts and no overlap, but 8 of the 3% alerts disappear, including NVDA's
+      3.87% swing on August 24 and both assets' swings near 3.9% on September 8. At 3% every alert is reviewed within
+      one trading day.</p>
+
+    <h2>Prioritizing simultaneous alerts</h2>
+    <p>When two assets alert together, review the one whose swing is largest relative to its average over the
+      preceding trading days and carry the other to the next day; a review clears all pending alerts for that asset.
+      The baseline uses only earlier dates, so the rule can run on the day itself. NVDA ranked first on all three overlap
+      dates: 1.99, 1.91 and 1.24 times its baseline, against 0.74, 1.08 and 1.04 for TSLA. A 4% day is routine for
+      TSLA and unusual for NVDA. Under this rule 14 alerts are reviewed the same day and 3 the next.</p>
+  </section>
+
+  <section class="story">
+    <h2>Limits of this evidence</h2>
+    <p>The tie-break baseline on August 24 rests on one prior day. Swing ignores direction, overnight gaps and news.</p>
+
+    <h2>Next step</h2>
+    <p>Run 3% with the relative tie-break and one-day carry-over as a trial rule for the next month, and log the
+      outcome of every review. In parallel, fetch at least one year of daily bars to compute trailing averages and to
+      test whether SPY needs its own lower trigger, since a common threshold leaves it unmonitored.</p>
+  </section>
+
+  <section class="provenance">
+    <h2>Data provenance and scope</h2>
+    <ul>
+      <li><strong>Provider:</strong> Yahoo Finance through yfinance 1.7.0 (pandas 2.3.3), retrieved 2026-10-16 00:13:37 UTC.</li>
+      <li><strong>Query:</strong> tickers NVDA, TSLA, SPY; start=2026-08-21, end=2026-10-03 (exclusive), interval=1d,
+        auto_adjust=False, back_adjust=False, repair=False, rounding=False, prepost=False, actions=False.</li>
+      <li><strong>Scope:</strong> America/New_York trading dates August 21 to October 2, 2026; 30 dates per ticker, 90 rows.</li>
+      <li><strong>Price policy:</strong> provider Open, High, Low, Close in USD and Volume in shares; Adj Close kept in the
+        raw file and excluded from analysis; no further adjustment. Close_0 is the August 21 close and Close_last the
+        October 2 close.</li>
+      <li><strong>Processing:</strong> sorted by ticker and date, duplicate keys resolved by keeping the latest fetch,
+        checked for 30 dates per ticker, exact coverage, finite values and unique keys (all passed, one attempt each);
+        no interpolation or filling. Calculations use full precision; only displayed values are rounded.</li>
+      <li><strong>Files:</strong> <code>fetch_daily.py</code>, <code>analyze.py</code>; <code>data/raw_yfinance.csv</code>,
+        <code>data/daily_ohlcv.csv</code>, <code>data/fetch_metadata.json</code>; <code>output/*.csv</code>,
+        <code>output/story_data.json</code>.</li>
+      <li><strong>Limitation and missing information:</strong> one 30-day window; the tie-break baseline starts from one prior day on August 24.
+        A year of history, intraday data around alert dates and the outcomes of past reviews would show whether the
+        rule flags the days that mattered.</li>
+    </ul>
+  </section>
+</main>
+<div id="tooltip" class="tooltip"></div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "provider": "Yahoo Finance via yfinance",
+  "yfinance_version": "1.7.0",
+  "pandas_version": "2.3.3",
+  "retrieved_at_utc": "2026-10-16T00:13:37+00:00",
+  "query": {
+    "start": "2026-08-21",
+    "end": "2026-10-03",
+    "interval": "1d",
+    "auto_adjust": false,
+    "back_adjust": false,
+    "repair": false,
+    "rounding": false,
+    "prepost": false,
+    "actions": false
+  },
+  "tickers": [
+    "NVDA",
+    "TSLA",
+    "SPY"
+  ],
+  "retained_window": [
+    "2026-08-21",
+    "2026-10-02"
+  ],
+  "attempts": {
+    "NVDA": 1,
+    "TSLA": 1,
+    "SPY": 1
+  },
+  "rows_per_ticker": {
+    "NVDA": 30,
+    "SPY": 30,
+    "TSLA": 30
+  },
+  "validation_problems": []
+}

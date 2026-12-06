@@ -1,0 +1,52 @@
+body {
+  margin: 0 auto;
+  max-width: 980px;
+  padding: 0 16px 48px;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #222;
+  background: #fff;
+  line-height: 1.55;
+}
+
+.kicker { color: #666; font-size: 14px; margin: 24px 0 4px; }
+h1 { font-size: 28px; line-height: 1.25; margin: 0 0 16px; }
+h2 { font-size: 20px; margin: 28px 0 8px; }
+h3 { font-size: 17px; margin: 0 0 4px; }
+
+.big-idea { border-left: 4px solid #3b6fb6; background: #f4f7fb; padding: 8px 16px; }
+.big-idea p { margin: 6px 0; }
+.story p { font-size: 16px; }
+
+.view { border: 1px solid #e3e3e3; padding: 16px; margin: 24px 0; }
+.note, .source { color: #666; font-size: 13px; margin: 4px 0 8px; }
+.controls { margin: 8px 0; font-size: 14px; }
+.controls input { vertical-align: middle; width: 200px; }
+.stats { font-size: 14px; background: #fafafa; padding: 8px 12px; }
+.stats p { margin: 4px 0; }
+
+.axis text { font-size: 11px; }
+.axis-label { font-size: 12px; fill: #444; }
+.series-label { font-size: 12px; font-weight: 600; }
+.annotation { font-size: 12px; fill: #444; }
+.conflict { fill: #f1e3c9; }
+.threshold { stroke: #b22222; stroke-dasharray: 5 4; stroke-width: 1.5; }
+.threshold-label { font-size: 12px; fill: #b22222; font-weight: 600; }
+
+table.data { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0 12px; }
+table.data th, table.data td { border-bottom: 1px solid #e3e3e3; padding: 4px 8px; text-align: right; }
+table.data th:first-child, table.data td:first-child { text-align: left; }
+table.data tr.highlight td { background: #f4f7fb; font-weight: 600; }
+table.data caption { text-align: left; font-weight: 600; padding: 4px 0; }
+
+.provenance { font-size: 14px; color: #333; border-top: 1px solid #ddd; margin-top: 32px; }
+.provenance li { margin: 4px 0; }
+
+.tooltip {
+  position: absolute; pointer-events: none; opacity: 0;
+  background: #fff; border: 1px solid #ccc; padding: 4px 8px; font-size: 12px;
+}
+
+@media print {
+  .view, table.data, .big-idea { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
